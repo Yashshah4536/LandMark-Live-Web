@@ -1,0 +1,19 @@
+.invoice {
+    position: relative;
+    background: #fff;
+    border: 1px solid #f4f4f4;
+    padding: 5px;
+    margin: 5px 5px;
+    margin-top: 0px;
+}
+
+
+#printarea { font-size: 12px; }
+
+.table > thead > tr > th { border-bottom: 2px solid #000; }
+.table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {padding: 4px;}
+@page { size: auto;  margin: 0mm; }
+
+.mt20{ margin-top: 20px; }
+.mb20{ margin-bottom: 20px; }
+.mb10{ margin-bottom: 10px; }

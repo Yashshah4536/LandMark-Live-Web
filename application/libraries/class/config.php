@@ -1,0 +1,9 @@
+<?php
+
+
+// Firebase API Key
+define('FIREBASE_API_KEY', 'AAAAzksW9eA:APA91bF66v8dQIXlj_uvklec9OD0F6kHK0P6lihcZy380ApRpcb7ucPN3o8XB-fcbCXYHwaB9YuZJ6jWOPCERH9d5OUjOFUcvyj3sBRvGxx3Q_CB01wWlO38o5Y8AG5u7qrGO-EO4-NI');
+
+
+
+//define('FIREBASE_API_KEY', 'AIzaSyBA7zc3bP6zPnEi9-CDJVcEKijYo99YRw0');
