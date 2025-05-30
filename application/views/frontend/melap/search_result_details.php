@@ -206,14 +206,18 @@
                 <td colspan="2"><?php echo $details->Vadil_Name; ?></td>
               </tr>
               <tr style="background-color: white;">
+                <td>LANDMARK PFC</td>
+                <td colspan="2"><?php echo $details->Landmark_Pfc; ?></td>
+              </tr>
+              <tr style="background-color: lightgray;">
                 <td>RELATION WITH CANDIDATE</td>
                 <td colspan="2"><?php echo $details->Relation; ?></td>
               </tr>
-              <tr style="background-color: lightgray;">
+              <tr style="background-color: white;">
                 <td>MOBILE NUMBER</td>
                 <td colspan="2"><?php echo $details->Mobile; ?></td>
               </tr>
-              <tr style="background-color: white;">
+              <tr style="background-color: lightgray;">
                 <td>LANDLINE NUMBER</td>
                 <td colspan="2"><?php echo $details->LandLine; ?></td>
               </tr>
