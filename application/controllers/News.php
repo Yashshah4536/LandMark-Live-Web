@@ -4,7 +4,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 
 require_once APPPATH . '/libraries/class/firebase.php';
-require_once APPPATH . '/libraries/class/push.php';
 
 class News extends Admin_Controller
 {
@@ -526,10 +525,9 @@ class News extends Admin_Controller
 
     public function send_notification($news_id, $group_id)
     {        
-				
-				$this->load->model('News_Model', 'news_model');
+        $this->load->model('News_Model', 'news_model');
         // get all devices and rotate loop accordingly. 
-				$this->news_model->update_all_devices();
+        $this->news_model->update_all_devices();
         $all_devices = $this->news_model->get_all_devices();
 				
         $rotate_loop = (int) $all_devices / 500;
@@ -543,61 +541,22 @@ class News extends Admin_Controller
             $list_device = $this->news_model->get_devices(0);
 
             $firebase = new Firebase();
-            $push = new Push();
-
-            // optional payload
-            $payload = array();
-            $payload['team'] = 'India';
-            $payload['score'] = '5.6';
 
             // notification title
             $title = 'LandmarkLive';
-
-            // push type - single user / topic
-            $push_type = 'individual';
-
-            // whether to include to image or not
-            $include_image = FALSE;
-
             $message = $group_name . ' has new message.';
 
-            $push->setTitle($title);
-            $push->setMessage($message);
-            if ($include_image)
+            if (count($list_device) > 0)
             {
-                $push->setImage('http://api.androidhive.info/images/minion.jpg');
-            }
-            else
-            {
-                $push->setImage('');
-            }
-            $push->setIsBackground(FALSE);
-            $push->setPayload($payload);
-
-            $json = '';
-            $response = '';
-
-            if ($push_type == 'topic')
-            {
-                $json = $push->getPush();
-                $response = $firebase->sendToTopic('global', $json);
-            }
-            else if ($push_type == 'individual')
-            {
-                $json = $push->getPush();
-
-                if (count($list_device) > 0)
+                foreach ($list_device as $value_device)
                 {
-                    foreach ($list_device as $value_device)
-                    {
-                        $response = $firebase->send($value_device->device_id, $json);
+                    $response = $firebase->sendPushNotification($value_device->device_id, $title, $message);
 
-                        $params = array();
-                        $params['is_sent'] = 1;
-                        $where = array("device_id" => $value_device->device_id);
-                        $table_name = "tbl_devices";
-                        $this->common_model->update_records($table_name, $params, $where);
-                    }
+                    $params = array();
+                    $params['is_sent'] = 1;
+                    $where = array("device_id" => $value_device->device_id);
+                    $table_name = "tbl_devices";
+                    $this->common_model->update_records($table_name, $params, $where);
                 }
             }
 
@@ -647,20 +606,20 @@ class News extends Admin_Controller
                 }
             }
 						
-						 $to = "shubhangidesai03@gmail.com";
-							$from_name = "LandmarkLive";
-							$from_mail = "info@landmarklive.in";
-							$replyto = $from_mail;
-							$uid = md5(uniqid(time()));
-							$subject = " new news posted in LandmarkLive";
-							$nmessage = "someone just posted new news. notifications sending out times " . $cnt;
+            $to = "shubhangidesai03@gmail.com";
+            $from_name = "LandmarkLive";
+            $from_mail = "info@landmarklive.in";
+            $replyto = $from_mail;
+            $uid = md5(uniqid(time()));
+            $subject = " new news posted in LandmarkLive";
+            $nmessage = "someone just posted new news. notifications sending out times " . $cnt;
 
-							$header = "From: " . $from_name . " <" . $from_mail . ">\r\n";
-							$header .= "Reply-To: " . $replyto . "\r\n";
-							$header .= "MIME-Version: 1.0\r\n";
-							$header .= "Content-Type: multipart/mixed; boundary=\"" . $uid . "\"\r\n\r\n";
+            $header = "From: " . $from_name . " <" . $from_mail . ">\r\n";
+            $header .= "Reply-To: " . $replyto . "\r\n";
+            $header .= "MIME-Version: 1.0\r\n";
+            $header .= "Content-Type: multipart/mixed; boundary=\"" . $uid . "\"\r\n\r\n";
 
-							// $retval = mail($to, $subject, $nmessage, $header);
+            // $retval = mail($to, $subject, $nmessage, $header);
 						
             $cnt++;
         } while ($cnt <= $rotate_loop);
@@ -671,51 +630,4 @@ class News extends Admin_Controller
         $table_name = "tbl_news";
         $this->common_model->update_records($table_name, $params, $where);
     }
-		
-		public function test_notification($device_id)
-    {
-        $firebase = new Firebase();
-        $push = new Push();
-
-        $payload = array();
-        $payload['team'] = 'India';
-        $payload['score'] = '5.6';
-        $title = 'LandmarkLive';
-        $push_type = 'individual';
-        $include_image = FALSE;
-
-
-        $message = 'Developer has sent new message.';
-
-        $push->setTitle($title);
-        $push->setMessage($message);
-        if ($include_image)
-        {
-            $push->setImage('http://api.androidhive.info/images/minion.jpg');
-        }
-        else
-        {
-            $push->setImage('');
-        }
-        $push->setIsBackground(FALSE);
-        $push->setPayload($payload);
-
-        $json = '';
-        $response = '';
-
-        if ($push_type == 'topic')
-        {
-            $json = $push->getPush();
-            $response = $firebase->sendToTopic('global', $json);
-        }
-        else if ($push_type == 'individual')
-        {
-            $json = $push->getPush();
-            $response = $firebase->send($device_id, $json);
-            $response = $firebase->send($regId, $json);
-        }
-        
-        print_r($response);
-    }
-
 }

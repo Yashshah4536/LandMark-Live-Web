@@ -4,7 +4,6 @@ if (!defined('BASEPATH'))
     exit('No direct script access allowed');
 
 require_once APPPATH . '/libraries/class/firebase.php';
-require_once APPPATH . '/libraries/class/push.php';
 
 class Cron_file extends Core_Controller
 {
@@ -16,15 +15,6 @@ class Cron_file extends Core_Controller
         $this->load->model('Common_Model', 'common_model');
         $this->load->model('Landmark_Model', 'landmark_model');
     }
-
-    // public function test_notification()
-    // {        
-    //     $news_details = $this->news_model->get_unsent_news();
-    //     $news_id = $news_details->news_id;
-    //     $group_id = $news_details->group_id;
-
-    //     echo $news_id;
-    // }
 
     public function send_notification()
     {        
@@ -46,48 +36,10 @@ class Cron_file extends Core_Controller
         echo $rotate_loop;
 
         $firebase = new Firebase();
-        $push = new Push();
-
-        // optional payload
-        $payload = array();
-        $payload['team'] = 'India';
-        $payload['score'] = '5.6';
 
         // notification title
         $title = 'LandmarkLive';
-
-        // push type - single user / topic
-        $push_type = 'individual';
-
-        // whether to include to image or not
-        $include_image = FALSE;
-
         $message = $group_name . ' has new message.';
-
-        $push->setTitle($title);
-        $push->setMessage($message);
-        if ($include_image)
-        {
-            $push->setImage('http://api.androidhive.info/images/minion.jpg');
-        }
-        else
-        {
-            $push->setImage('');
-        }
-        $push->setIsBackground(FALSE);
-        $push->setPayload($payload);
-
-        $json = '';
-        $response = '';
-
-        $json = $push->getPush();
-
-
-        $body = array();
-        $body['aps']['sound'] = 'chime';
-        $body['aps'] = array('alert' => $message);
-
-        $payload = json_encode($body);
 
         $cnt = 0;
         do
@@ -97,30 +49,22 @@ class Cron_file extends Core_Controller
 
             $list_device = $this->news_model->get_devices(0);
 
-            if ($push_type == 'topic')
+            if (count($list_device) > 0)
             {
-                $response = $firebase->sendToTopic('global', $json);
-            }
-            else if ($push_type == 'individual')
-            {
-                $json = $push->getPush();
-
-                if (count($list_device) > 0)
+                foreach ($list_device as $value_device)
                 {
-                    foreach ($list_device as $value_device)
-                    {
-                        $response = $firebase->send($value_device->device_id, $json);
+                    $response = $firebase->sendPushNotification($value_device->device_id, $title, $message);
 
-                        $params = array();
-                        $params['is_sent'] = 1;
-                        $where = array("device_id" => $value_device->device_id);
-                        $table_name = "tbl_devices";
-                        $this->common_model->update_records($table_name, $params, $where);
+                    $params = array();
+                    $params['is_sent'] = 1;
+                    $where = array("device_id" => $value_device->device_id);
 
-                        $total_sent_count++;
-                    }
+                    $table_name = "tbl_devices";
+                    $this->common_model->update_records($table_name, $params, $where);
+
+                    $total_sent_count++;
                 }
-            }
+            }            
 
             $total_devices += count($list_device);
 
@@ -209,21 +153,9 @@ class Cron_file extends Core_Controller
         $list_device = $this->news_model->get_devices(0);
 
         $firebase = new Firebase();
-        $push = new Push();
-
-        // optional payload
-        $payload = array();
-        $payload['team'] = 'India';
-        $payload['score'] = '5.6';
 
         // notification title
         $title = 'LandmarkLive';
-
-        // push type - single user / topic
-        $push_type = 'individual';
-
-        // whether to include to image or not
-        $include_image = FALSE;
 
         if (count($list_news) > 0)
         {
@@ -232,41 +164,13 @@ class Cron_file extends Core_Controller
                 // notification message
                 $message = $value->group_name . ' has new message.';
 
-                $push->setTitle($title);
-                $push->setMessage($message);
-                if ($include_image)
+                if (count($list_device) > 0)
                 {
-                    $push->setImage('http://api.androidhive.info/images/minion.jpg');
-                }
-                else
-                {
-                    $push->setImage('');
-                }
-                $push->setIsBackground(FALSE);
-                $push->setPayload($payload);
-
-                $json = '';
-                $response = '';
-
-                if ($push_type == 'topic')
-                {
-                    $json = $push->getPush();
-                    $response = $firebase->sendToTopic('global', $json);
-                }
-                else if ($push_type == 'individual')
-                {
-                    $json = $push->getPush();
-
-                    if (count($list_device) > 0)
+                    foreach ($list_device as $value_device)
                     {
-                        foreach ($list_device as $value_device)
-                        {
-                           // $response = $firebase->send($value_device->device_id, $json);
-                            //echo "\n\n Notification sent to " . $value_device->device_id;
-                        }
+                        // $response = $firebase->send($value_device->device_id, $json);
+                        //echo "\n\n Notification sent to " . $value_device->device_id;
                     }
-//$regId = file_get_contents(dirname(dirname(dirname(__FILE__))).'/api/parameter.txt');
-//$response = $firebase->send($regId, $json); 
                 }
 
 //  $this->news_model->updateNews(array('is_sent'=>1),$value->newsId);
@@ -349,44 +253,11 @@ class Cron_file extends Core_Controller
     public function test_notification($device_id)
     {
         $firebase = new Firebase();
-        $push = new Push();
 
-        $payload = array();
-        $payload['team'] = 'India';
-        $payload['score'] = '5.6';
         $title = 'LandmarkLive';
-        $push_type = 'individual';
-        $include_image = FALSE;
-
         $message = 'Developer has sent new message.';
 
-        $push->setTitle($title);
-        $push->setMessage($message);
-        if ($include_image)
-        {
-            $push->setImage('http://api.androidhive.info/images/minion.jpg');
-        }
-        else
-        {
-            $push->setImage('');
-        }
-        $push->setIsBackground(FALSE);
-        $push->setPayload($payload);
-
-        $json = '';
-        $response = '';
-
-        if ($push_type == 'topic')
-        {
-            $json = $push->getPush();
-            $response = $firebase->sendToTopic('global', $json);
-        }
-        else if ($push_type == 'individual')
-        {
-            $json = $push->getPush();
-            $response = $firebase->send($device_id, $json);
-            $response = $firebase->send($regId, $json);
-        }
+        $response = $firebase->sendPushNotification($device_id, $title, $message);
         
         print_r($response);
     }

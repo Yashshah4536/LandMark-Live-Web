@@ -1,76 +1,63 @@
 <?php
+require_once APPPATH . "/third_party/google_apiclient/vendor/autoload.php";
 
-/**
- * @author Ravi Tamada
- * @link URL Tutorial link
- */
+use Google\Auth\OAuth2;
+
 class Firebase {
-
-    // sending push message to single user by firebase reg id
-    public function send($to, $message) {
-        $fields = array(
-            'to' => $to,
-            'data' => $message,
-        );
-        return $this->sendPushNotification($fields);
-    }
-
-    // Sending message to a topic by topic name
-    public function sendToTopic($to, $message) {
-        $fields = array(
-            'to' => '/topics/' . $to,
-            'data' => $message,
-        );
-        return $this->sendPushNotification($fields);
-    }
-
-    // sending push message to multiple users by firebase registration ids
-    public function sendMultiple($registration_ids, $message) {
-        $fields = array(
-            'to' => $registration_ids,
-            'data' => $message,
-        );
-
-        return $this->sendPushNotification($fields);
-    }
-
-    // function makes curl request to firebase servers
-    private function sendPushNotification($fields) {
+    public function sendPushNotification($deviceToken, $title, $body, $imageUrl = "", $data = []) {
         
-        require_once __DIR__ . '/config.php';
+        // Path to your Firebase service account JSON key
+        $serviceAccountPath = __DIR__ . '/landmarklive-7132f-962b6f095ebb.json'; // Change this path
+    
+        // Your Firebase project ID
+        $projectId = 'landmarklive-7132f'; // Replace with your Firebase project ID
+    
+        // URL for Firebase HTTP v1 API
+        $url = "https://fcm.googleapis.com/v1/projects/" . $projectId . "/messages:send";
+    
 
-        // Set POST variables
-        $url = 'https://fcm.googleapis.com/fcm/send';
+        $oauth = new OAuth2([
+            'audience' => 'https://oauth2.googleapis.com/token',
+            'issuer' => $serviceAccount->client_email,
+            'signingAlgorithm' => 'RS256',
+            'signingKey' => $serviceAccount->private_key,
+            'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
+        ]);
 
+        $authToken = $oauth->fetchAuthToken();
+        $accessToken = $authToken['access_token'];
+
+        $payload = [
+                'message' => [
+                    'token' => $deviceToken,
+                    'notification' => [
+                        'title' => $title,
+                        'body' => $body,
+                        'image' => $imageUrl
+                    ],
+                    'data' => $data, // Optional custom data
+                ]
+            ];
+        
         $headers = array(
-            'Authorization: key=' . FIREBASE_API_KEY,
-            'Content-Type: application/json'
+            "Authorization: Bearer " . $accessToken,
+            "Content-Type: application/json"
         );
-        // Open connection
+    
         $ch = curl_init();
-
-        // Set the url, number of POST vars, POST data
         curl_setopt($ch, CURLOPT_URL, $url);
-
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-        // Disabling SSL Certificate support temporarly
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
-
-        // Execute post
-        $result = curl_exec($ch);
-        if ($result === FALSE) {
-            die('Curl failed: ' . curl_error($ch));
-        }
-
-        // Close connection
+        // Execute request
+        $response = curl_exec($ch);
         curl_close($ch);
 
-        return $result;
+        // Output response
+        return $response;
     }
 }
 
