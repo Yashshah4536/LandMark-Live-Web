@@ -109,17 +109,17 @@ class Melap extends Admin_Controller
 
         if ($details->Candidate_Photo != '')
         {
-            $details->Candidate_Photo_Url = MELAP_FILES_URL . 'tmp/' . $details->Candidate_Photo;
+            $details->Candidate_Photo_Url = MELAP_FILES_URL . $details->Candidate_Photo;
         }
 
         if ($details->Candidate_Father_Photo != '')
         {
-            $details->Candidate_Father_Photo_Url = MELAP_FILES_URL . 'tmp/' . $details->Candidate_Father_Photo;
+            $details->Candidate_Father_Photo_Url = MELAP_FILES_URL . $details->Candidate_Father_Photo;
         }
 
         if ($details->Candidate_Mother_Photo != '')
         {
-            $details->Candidate_Mother_Photo_Url = MELAP_FILES_URL . 'tmp/' . $details->Candidate_Mother_Photo;
+            $details->Candidate_Mother_Photo_Url = MELAP_FILES_URL . $details->Candidate_Mother_Photo;
         }
 
         $data['details'] = $details;
