@@ -86,6 +86,7 @@ function upload_image($files, $path, $file_name = '')
         {
             $config['file_name'] = $file_name;
             $config['encrypt_name'] = FALSE;
+            $config['overwrite'] = TRUE;
         }
 
         // Load and initialize upload library
