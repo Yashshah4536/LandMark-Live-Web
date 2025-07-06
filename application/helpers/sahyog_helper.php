@@ -20,6 +20,7 @@ function add_sahyog_request($data)
     $requested_by = $data->requested_by;
     $renewal = $data->renewal;
 
+    $head_details = $data->head_details;
     $members = $data->member_list;
     $bank_details = $data->bank_details;
 
@@ -60,6 +61,7 @@ function add_sahyog_request($data)
         update_sahyog_bank_details_pfc($pfc_no, $requested_by);
         add_sahyog_bank_details($request_id, $requested_by, $pfc_no, $bank_details);
 
+        add_sahyog_request_head_details($request_id, $requested_by, $pfc_no, $head_details);
         add_sahyog_request_members($request_id, $requested_by, $pfc_no, $members);
 
         $result['status'] = true;
@@ -272,6 +274,34 @@ function add_sahyog_bank_details($request_id, $requested_by, $pfc_no, $bank, $pf
 
     if ($pfc_update == 1)
         update_sahyog_request($request_id, $requested_by);
+}
+
+function add_sahyog_request_head_details($request_id, $requested_by, $pfc_no, $head_details)
+{
+    $CI = &get_instance();
+    $CI->load->model('Api_Model', 'api_model');
+    $CI->load->model('Common_Model', 'common_model');
+
+    if ($head_details)
+    {
+        $params = array();
+        $params['request_id'] = $request_id;
+        $params['pfc_no'] = $pfc_no;
+        $params['income_type'] = $head_details->income_type;
+        $params['earning_type'] = $head_details->earning_type;
+        $params['company_name'] = $head_details->company_name;
+        $params['designation'] = $head_details->designation;
+        $params['profession'] = $head_details->profession;
+        $params['monthly_income'] = $head_details->monthly_income;
+        $params['created'] = 0;
+        $params['created_by'] = $requested_by;
+        $params['created_date'] = date('Y-m-d H:i:s');
+
+        $table_name = "tbl_sahyog_request_head_details";
+        $CI->common_model->insert_data($table_name, $params);
+
+        log_sahyog_request_activity($params);
+    }
 }
 
 function add_sahyog_request_members($request_id, $requested_by, $pfc_no, $members, $pfc_update = 0, $renewal = 0)

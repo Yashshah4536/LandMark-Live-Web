@@ -70,6 +70,8 @@ $route['admin/login'] = 'login';
 $route['dashboard/(:any)'] = 'dashboard/index/$1';
 $route['apis/category'] = 'api_category';
 $route['apis/category/(:any)'] = 'api_category/$1';
+$route['apis/masters'] = 'api_masters';
+$route['apis/masters/(:any)'] = 'api_masters/$1';
 
 $route['apis/dboard'] = 'api_dboard';
 $route['apis/dboard/(:any)'] = 'api_dboard/$1';

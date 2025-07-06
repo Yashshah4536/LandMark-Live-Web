@@ -347,6 +347,12 @@ class Api_Model extends Core_Model
         return parent::executeQuery($query, true);
     }
 
+    public function get_professions()
+    {
+        $query = "SELECT id, name FROM master_tbl_profession WHERE is_deleted = 0 order by sort_order";
+        return parent::executeQuery($query);
+    }
+
     public function get_events()
     {
         $query = "SELECT id, name FROM master_tbl_events";

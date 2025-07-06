@@ -13,6 +13,19 @@ class Api_sahyog extends CI_Controller
         $this->load->model('Common_Model', 'common_model');
     }
 
+    public function get_pfc_head_details()
+    {
+        $pfc_no = $this->input->post('pfc_no');
+
+        $data = $this->api_model->get_pfc_details($pfc_no);
+
+        $result['status'] = TRUE;
+        $result['message'] = "Data successfully received";
+        $result['data'] = $data;
+
+        echo json_encode($result);
+    }
+
     public function get_sahyog_pfc_members()
     {
         $pfc_no = $this->input->post('pfc_no');
